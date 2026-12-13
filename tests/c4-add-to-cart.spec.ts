@@ -28,6 +28,8 @@ test("C4 Add to a cart", async ({ request }) => {
 
   const productId = inStockProduct.id;
 
+  const productId = (await productsResponse.json()).data[0].id;
+
   const cartResponse = await request.post(`${API}/carts`, { headers });
   expect(cartResponse.status()).toBe(201);
   cartId = (await cartResponse.json()).id;
