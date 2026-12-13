@@ -31,4 +31,16 @@ export class HomePage {
       label: "Price (Low - High)"
     });
   }
+
+  searchCaption(term: string): Locator {
+    return this.page.getByRole("heading", {
+      name: `Searched for: ${term}`,
+    });
+  }
+
+  productNamesNotContaining(term: string): Locator {
+    return this.productNames.filter({
+      hasNotText: new RegExp(term, "i"),
+    });
+  }
 }
