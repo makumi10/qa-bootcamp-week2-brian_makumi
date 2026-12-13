@@ -18,6 +18,16 @@ test.afterEach(async ({ request }) => {
 
 test("C4 Add to a cart", async ({ request }) => {
   const productsResponse = await request.get(`${API}/products`, { headers });
+  expect(productsResponse.status()).toBe(200);
+
+  const productsBody = await productsResponse.json();
+  const inStockProduct = productsBody.data.find(
+    (product: { in_stock: boolean }) => product.in_stock === true,
+  );
+  expect(inStockProduct).toBeDefined();
+
+  const productId = inStockProduct.id;
+
   const productId = (await productsResponse.json()).data[0].id;
 
   const cartResponse = await request.post(`${API}/carts`, { headers });

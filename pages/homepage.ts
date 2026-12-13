@@ -12,7 +12,7 @@ export class HomePage {
     this.page = page;
     this.searchBox = page.getByRole("textbox", { name: "Search" });
     this.searchButton = page.getByRole("button", { name: "Search" });
-    this.productNames = page.getByRole("heading", { level: 5 });
+    this.productNames = page.locator('[data-test="product-name"]');
     this.sortDropdown = page.getByRole("combobox");
     this.productPrices = page.getByText(/^\$\d+\.\d{2}$/);
   }
@@ -29,6 +29,18 @@ export class HomePage {
   async sortByPriceLowToHigh() {
     await this.sortDropdown.selectOption({
       label: "Price (Low - High)"
+    });
+  }
+
+  searchCaption(term: string): Locator {
+    return this.page.getByRole("heading", {
+      name: `Searched for: ${term}`,
+    });
+  }
+
+  productNamesNotContaining(term: string): Locator {
+    return this.productNames.filter({
+      hasNotText: new RegExp(term, "i"),
     });
   }
 }

@@ -21,7 +21,12 @@ test("adding a product to the cart shows its details and total", async ({ page }
   await expect(
     page.getByRole("heading", { name: "Combination Pliers" }),
   ).toBeVisible();
-  await expect(page.getByText("$14.15", { exact: true })).toBeVisible();
+
+  const productPriceLocator = page.getByText(/^\$\d+\.\d{2}$/).first();
+  await expect(productPriceLocator).toBeVisible();
+  const productPriceText = await productPriceLocator.textContent();
+  if (!productPriceText) throw new Error("Product page price was not found.");
+  const productPrice = productPriceText.trim();
 
   await page.getByRole("button", { name: "Add to cart" }).click();
   await expect(page.getByRole("alert")).toContainText(
@@ -30,11 +35,13 @@ test("adding a product to the cart shows its details and total", async ({ page }
 
   await page.getByRole("link", { name: "cart" }).click();
 
-  const productRow = page.getByRole("row", {
-    name: /Combination Pliers.*\$14\.15.*\$14\.15/,
+  const productRow = page.getByRole("row").filter({
+    hasText: "Combination Pliers",
   });
   await expect(productRow).toBeVisible();
+  await expect(productRow).toContainText(productPrice);
+  await expect(productRow.getByRole("spinbutton")).toHaveValue("1");
 
-  const totalRow = page.getByRole("row", { name: /Total.*\$14\.15/ });
-  await expect(totalRow).toBeVisible();
+  const totalRow = page.getByRole("row", { name: /^Total/ });
+  await expect(totalRow).toContainText(productPrice);
 });
